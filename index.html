@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RP Roulette Intel Engine</title>
+    <!-- Подключение шрифтов и иконок -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #0d0d11;
+            --panel-bg: #14141c;
+            --accent-purple: #8b5cf6;
+            --accent-lavender: #a78bfa;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --neon-glow: 0 0 15px rgba(139, 92, 246, 0.4);
+            --border-color: #262636;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Roboto', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 15px;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--panel-bg);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+        }
+
+        /* Шапка профиля */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .brand-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #fff, var(--accent-lavender));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .premium-badge {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 0.5px;
+        }
+
+        .premium-active {
+            background: linear-gradient(135deg, var(--accent-purple), #6d28d9);
+            border-color: var(--accent-lavender);
+            box-shadow: var(--neon-glow);
+            text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .license-status {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: -15px;
+            margin-bottom: 15px;
+            text-align: right;
+        }
+
+        /* Блок баланса */
+        .balance-card {
+            background: #191924;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .balance-info .label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .balance-info .value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: #10b981;
+        }
+
+        .platform-select {
+            background: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* Главное табло анализатора */
+        .analyzer-display {
+            background: #111116;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+            transition: all 0.4s ease;
+        }
+
+        .analyzer-display.signal-active {
+            border-color: var(--accent-purple);
+            box-shadow: inset 0 0 20px rgba(139, 92, 246, 0.2), var(--neon-glow);
+            background: #161224;
+        }
+
+        .status-indicator {
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .analyzer-display.signal-active .status-indicator {
+            color: var(--accent-lavender);
+            animation: pulse 1.5s infinite;
+        }
+
+        .target-prediction {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            font-weight: 900;
+            margin-bottom: 10px;
+            letter-spacing: 0.5px;
+        }
+
+        .bet-step-info {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .bet-step-info span {
+            color: #ffffffff;
+            font-weight: bold;
+        }
+
+        /* Форма ввода числа */
+        .input-section {
+            margin-bottom: 25px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            gap: 10px;
+        }
+
+        .num-input {
+            flex: 1;
+            background: #191924;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px;
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 20px;
+            text-align: center;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .num-input:focus {
+            border-color: var(--accent-purple);
+        }
+
+        .num-input.input-error {
+            border-color: #ef4444 !important;
+            background: #2d1919 !important;
+            animation: shake 0.3s ease;
+        }
+
+        .enter-btn {
+            background: linear-gradient(135deg, var(--accent-purple), #6d28d9);
+            border: none;
+            border-radius: 12px;
+            width: 60px;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.2s;
+            box-shadow: var(--neon-glow);
+        }
+
+        .enter-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Виджеты трекеров */
+        .trackers-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .tracker-box {
+            background: #14141c;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 12px;
+            position: relative;
+        }
+
+        .tracker-title {
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #1f1f2e;
+            padding-bottom: 4px;
+        }
+
+        .tracker-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .tracker-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .tracker-row .name {
+            color: var(--text-muted);
+        }
+
+        .tracker-row .count {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            color: var(--accent-lavender);
+        }
+
+        .tracker-row.trigger-alert .count {
+            color: #ef4444;
+            text-shadow: 0 0 8px rgba(239,68,68,0.4);
+        }
+
+        /* Замки оверлея для FREE */
+        .lock-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(20, 20, 28, 0.93);
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            z-index: 5;
+            cursor: pointer;
+            backdrop-filter: blur(2px);
+        }
+
+        .lock-overlay i {
+            font-size: 20px;
+            color: var(--accent-lavender);
+        }
+
+        .lock-overlay span {
+            font-size: 10px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        /* История чисел */
+        .history-section {
+            background: #111116;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .history-title {
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .history-list {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            min-height: 28px;
+            align-items: center;
+        }
+
+        .history-list::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .history-list::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 10px;
+        }
+
+        .hist-item {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            font-weight: bold;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+            color: #fff;
+        }
+
+        .num-red { background: #ef4444; }
+        .num-black { background: #1f2937; border: 1px solid #374151; }
+        .num-zero { background: #10b981; }
+
+        /* Панель PRO настроек */
+        .pro-settings-panel {
+            background: #191924;
+            border: 1px solid var(--accent-purple);
+            border-radius: 14px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: none;
+            box-shadow: inset 0 0 10px rgba(139,92,246,0.1);
+        }
+
+        .pro-settings-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--accent-lavender);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .setting-row:last-child { margin-bottom: 0; }
+        
+        .setting-row input {
+            background: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            color: #fff;
+            padding: 5px;
+            border-radius: 6px;
+            width: 60px;
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Модальное окно активации */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            padding: 15px;
+        }
+
+        .modal-overlay.modal-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-box {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            width: 100%;
+            max-width: 380px;
+            border-radius: 18px;
+            padding: 22px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.modal-open .modal-box {
+            transform: scale(1);
+        }
+
+        .modal-box h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+
+        .modal-box p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 18px;
+            line-height: 1.4;
+        }
+
+        .modal-box input {
+            width: 100%;
+            background: #191924;
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            border-radius: 10px;
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14px;
+            text-align: center;
+            outline: none;
+            margin-bottom: 15px;
+        }
+
+        .modal-box input:focus {
+            border-color: var(--accent-purple);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            transition: opacity 0.2s;
+        }
+
+        .modal-btn:active { opacity: 0.8; }
+        
+        .btn-cancel {
+            background: #191924;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-confirm {
+            background: linear-gradient(135deg, var(--accent-purple), #6d28d9);
+            color: white;
+            box-shadow: var(--neon-glow);
+        }
+
+        /* Анимации */
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Шапка системы -->
+    <div class="header">
+        <div class="brand-title">INTEL ENGINE v4.2</div>
+        <div id="premiumBadge" class="premium-badge" onclick="openActivationModal()">АКТИВИРОВАТЬ PRO</div>
+    </div>
+    <div id="proExpirationDisplay" class="license-status">Лицензия: FREE EDITION</div>
+
+    <!-- Карточка баланса и платформ -->
+    <div class="balance-card">
+        <div class="balance-info">
+            <div class="label">Реком. Ставка</div>
+            <div id="calcBetValue" class="value">0 руб.</div>
+        </div>
+        <select id="platformSelect" class="platform-select" onchange="switchPlatform()">
+            <option value="gta5rp">GTA 5 RP</option>
+            <option value="majestic">Majestic RP</option>
+        </select>
+    </div>
+
+    <!-- Блок PRO настроек -->
+    <div id="proSettingsBlock" class="pro-settings-panel">
+        <div class="pro-settings-title"><i class="fa-solid fa-sliders"></i> Параметры анализатора</div>
+        <div class="setting-row">
+            <span>Пропусков до сигнала (Дюжины):</span>
+            <input type="number" id="cfgDozensTrigger" value="5" min="2" max="12" onchange="saveCustomSettings()">
+        </div>
+        <div class="setting-row">
+            <span>Пропусков до сигнала (Колонки):</span>
+            <input type="number" id="cfgColumnsTrigger" value="5" min="2" max="12" onchange="saveCustomSettings()">
+        </div>
+    </div>
+
+    <!-- Главный дисплей вывода алгоритма -->
+    <div id="analyzerDisplay" class="analyzer-display">
+        <div id="statusIndicator" class="status-indicator">Сканирование трека...</div>
+        <div id="targetPrediction" class="target-prediction">ОЖИДАНИЕ ВВОДА</div>
+        <div id="betStepInfo" class="bet-step-info">Введите число для запуска расчета</div>
+    </div>
+
+    <!-- Поле ввода выпавшего числа -->
+    <div class="input-section">
+        <div class="input-wrapper">
+            <input type="number" id="keyInputField" class="num-input" placeholder="Число (0-36)" min="0" max="36" inputmode="numeric" onkeydown="if(event.key==='Enter') processNumberInput()">
+            <button class="enter-btn" onclick="processNumberInput()"><i class="fa-solid fa-arrow-right-to-bracket"></i></button>
+        </div>
+    </div>
+
+    <!-- Сетка трекеров пропусков -->
+    <div class="trackers-grid">
+        <!-- Блок Дюжин -->
+        <div class="tracker-box">
+            <div class="tracker-title">Дюжины (Пропуски)</div>
+            <div class="tracker-row" id="row_doz1"><span class="name">1-я Дюжина</span><span id="cnt_doz1" class="count">0</span></div>
+            <div class="tracker-row" id="row_doz2"><span class="name">2-я Дюжина</span><span id="cnt_doz2" class="count">0</span></div>
+            <div class="tracker-row" id="row_doz3"><span class="name">3-я Дюжина</span><span id="cnt_doz3" class="count">0</span></div>
+            
+            <div id="lockDozens" class="lock-overlay" onclick="openActivationModal()">
+                <i class="fa-solid fa-lock"></i>
+                <span>Требуется PRO</span>
+            </div>
+        </div>
+
+        <!-- Блок Колонок -->
+        <div class="tracker-box">
+            <div class="tracker-title">Колонки (Пропуски)</div>
+            <div class="tracker-row" id="row_col1"><span class="name">1-я Колонка</span><span id="cnt_col1" class="count">0</span></div>
+            <div class="tracker-row" id="row_col2"><span class="name">2-я Колонка</span><span id="cnt_col2" class="count">0</span></div>
+            <div class="tracker-row" id="row_col3"><span class="name">3-я Колонка</span><span id="cnt_col3" class="count">0</span></div>
+            
+            <div id="lockColumns" class="lock-overlay" onclick="openActivationModal()">
+                <i class="fa-solid fa-lock"></i>
+                <span>Требуется PRO</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Панель истории -->
+    <div class="history-section">
+        <div class="history-title">Предыдущие исходы ленты</div>
+        <div id="historyList" class="history-list">
+            <!-- Сюда вставляются последние числа -->
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно активации лицензии -->
+<div id="activationModal" class="modal-overlay">
+    <div class="modal-box">
+        <h3>Активация PRO Версии</h3>
+        <p>Введите ваш уникальный лицензионный ключ, полученный при покупке товара на FunPay, для снятия ограничений.</p>
+        <input type="text" id="licenseKeyInput" placeholder="INTEL-XXXXXXXX-XXXXXXXX" autocomplete="off">
+        <div class="modal-buttons">
+            <button class="modal-btn btn-cancel" onclick="closeActivationModal()">Закрыть</button>
+            <button class="modal-btn btn-confirm" onclick="validateLicenseKey()">Активировать</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модуль хэширования для защиты софта -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+
+<script>
+    // Глобальные переменные архитектуры
+    let IsPremiumActive = false;
+    const SECRET_SALT = "GLOBAL_INTEL_SYSTEM_2026";
+    
+    // Списки чисел для анализа математики секторов
+    const redNumbers = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+    
+    // Структуры хранения данных пропусков
+    let missedDozens = { 1: 0, 2: 0, 3: 0 };
+    let missedColumns = { 1: 0, 2: 0, 3: 0 };
+    let globalHistory = [];
+
+    // Системные переменные шагов мартингейла (догона)
+    let activeTargetSector = null; // 'doz1', 'doz2', 'doz3', 'col1', 'col2', 'col3'
+    let currentBetStep = 1;
+
+    // Сетки классических шагов догона под экономики разных серверов
+    const bettingStepsData = {
+        gta5rp: [500, 1500, 4500, 13500],
+        majestic: [5000, 15000, 45000, 135000]
+    };
+
+    // Настройки триггеров по умолчанию (меняются в UI PRO режима)
+    let triggers = {
+        dozens: 5,
+        columns: 5
+    };
+
+    // Изменение игровой платформы
+    function switchPlatform() {
+        triggerVibration(10);
+        updateUI();
+    }
+
+    // Сохранение кастомных триггеров в кэш
+    function saveCustomSettings() {
+        if (!IsPremiumActive) return;
+        triggers.dozens = parseInt(document.getElementById("cfgDozensTrigger").value) || 5;
+        triggers.columns = parseInt(document.getElementById("cfgColumnsTrigger").value) || 5;
+        localStorage.setItem("intel_cfg_dozens", triggers.dozens);
+        localStorage.setItem("intel_cfg_columns", triggers.columns);
+    }
+
+    // Загрузка кастомных триггеров
+    function loadCustomSettings() {
+        let sd = localStorage.getItem("intel_cfg_dozens");
+        let sc = localStorage.getItem("intel_cfg_columns");
+        if(sd) {
+            triggers.dozens = parseInt(sd);
+            document.getElementById("cfgDozensTrigger").value = sd;
+        }
+        if(sc) {
+            triggers.columns = parseInt(sc);
+            document.getElementById("cfgColumnsTrigger").value = sc;
+        }
+    }
+
+    // Универсальный обработчик мобильного отклика (вибрация)
+    function triggerVibration(ms) {
+        if (navigator.vibrate) {
+            navigator.vibrate(ms);
+        }
+    }
+
+    // Функции модального окна управления
+     Aurora = { open: function() {}, close: function() {} }; 
+    function openActivationModal() {
+        triggerVibration(15);
+        document.getElementById("activationModal").classList.add("modal-open");
+    }
+
+    function closeActivationModal() {
+        document.getElementById("activationModal").classList.remove("modal-open");
+    }
+
+    // КРИПТОГРАФИЧЕСКИЙ ВАЛИДАТОР КЛЮЧЕЙ FUNPAY (РАБОТАЕТ БЕЗ ИНТЕРНЕТА)
+    function validateLicenseKey() {
+        let input = document.getElementById("licenseKeyInput").value.trim().toUpperCase();
+        
+        // Мастер-код разработчика для личных тестов
+        if (input === "TEST-PRO-2026") {
+            activateProMode("2026-12-31 (ТЕСТ)");
+            closeActivationModal();
+            return;
+        }
+
+        // Базовый формат: INTEL-YYYYMMDDRRRRRRRR-XXXXXXXXXX
+        if (!input.startsWith("INTEL-") || input.split('-').length < 3) {
+            alert("❌ Неверная структура или формат лицензионного ключа!");
+            return;
+        }
+
+        try {
+            let parts = input.split('-');
+            let dataBlock = parts[1]; // Вшитый блок даты и соли
+            let userHash = parts[2];  // Контрольная подпись
+            
+            let year = dataBlock.substring(0, 4);
+            let month = dataBlock.substring(4, 6);
+            let day = dataBlock.substring(6, 8);
+            let randomSalt = dataBlock.substring(8);
+            
+            let expireDateStr = `${year}-${month}-${day}`;
+            let expireDate = new Date(year, month - 1, day);
+            let today = new Date();
+            
+            today.setHours(0,0,0,0);
+            expireDate.setHours(0,0,0,0);
+
+            // Проверка временного лимита подписки
+            if (today > expireDate) {
+                alert("❌ Срок действия данной подписки истек!");
+                return;
+            }
+
+            // Математическая сверка подписи ключа через секретную соль
+            let rawString = `${expireDateStr}:${randomSalt}:${SECRET_SALT}`;
+            let generatedHash = CryptoJS.SHA256(rawString).toString(CryptoJS.enc.Hex).substring(0, 10).toUpperCase();
+
+            if (generatedHash === userHash) {
+                localStorage.setItem("user_license_key", input);
+                activateProMode(expireDateStr);
+                closeActivationModal();
+            } else {
+                alert("❌ Ключ заблокирован или изменен поддельной цифровой сигнатурой!");
+            }
+
+        } catch (e) {
+            alert("❌ Критическая ошибка разбора параметров ключа.");
+        }
+    }
+
+    function activateProMode(expireDateStr) {
+        IsPremiumActive = true;
+        document.getElementById("proExpirationDisplay").innerText = `Лицензия: PRO VERSION (до ${expireDateStr})`;
+        document.getElementById("premiumBadge").innerText = "PRO СТАТУС";
+        document.getElementById("premiumBadge").className = "premium-badge premium-active";
+        
+        // Снятие штор-замков с интерфейса
+        document.getElementById("lockDozens").style.display = "none";
+        document.getElementById("lockColumns").style.display = "none";
+        document.getElementById("proSettingsBlock").style.display = "block"; 
+        
+        loadCustomSettings();
+        updateUI();
+    }
+
+    function checkSavedLicense() {
+        let savedKey = localStorage.getItem("user_license_key");
+        if (savedKey) {
+            document.getElementById("licenseKeyInput").value = savedKey;
+            
+            // Быстрый тихий разбор для старта
+            try {
+                let parts = savedKey.split('-');
+                let db = parts[1];
+                let expStr = `${db.substring(0,4)}-${db.substring(4,6)}-${db.substring(6,8)}`;
+                if (new Date() <= new Date(db.substring(0,4), db.substring(4,6)-1, db.substring(6,8))) {
+                    activateProMode(expStr);
+                    return;
+                }
+            } catch(e) {}
+        }
+        
+        // Дефолтное состояние FREE
+        IsPremiumActive = false;
+        document.getElementById("proExpirationDisplay").innerText = "Лицензия: FREE EDITION";
+        document.getElementById("premiumBadge").innerText = "АКТИВИРОВАТЬ PRO";
+        document.getElementById("premiumBadge").className = "premium-badge";
+        document.getElementById("lockDozens").style.display = "flex";
+        document.getElementById("lockColumns").style.display = "flex";
+        document.getElementById("proSettingsBlock").style.display = "none"; 
+        updateUI();
+    }
+
+    // ОСНОВНОЙ ВВОД И АНАЛИЗ ЧИСЛА
+    function processNumberInput() {
+        let inputField = document.getElementById("keyInputField");
+        let val = inputField.value.trim();
+
+        if (val === "") return;
+        let num = parseInt(val);
+
+        // Валидатор рамок классической рулетки
+        if (isNaN(num) || num < 0 || num > 36) {
+            triggerVibration([100, 50, 100]);
+            inputField.classList.add("input-error");
+            setTimeout(() => inputField.classList.remove("input-error"), 300);
+            inputField.value = "";
+            return;
+        }
+
+        triggerVibration(25);
+        inputField.value = "";
+
+        // Запись в историю
+        globalHistory.unshift(num);
+        if (globalHistory.length > 15) globalHistory.pop();
+
+        // Определение секторов числа
+        let currentDoz = 0;
+        let currentCol = 0;
+
+        if (num > 0) {
+            // Математика дюжин
+            currentDoz = Math.ceil(num / 12);
+            // Математика колонок
+            currentCol = num % 3;
+            if (currentCol === 0) currentCol = 3;
+        }
+
+        // Модификация счетчиков пропусков
+        // Дюжины
+        for (let d = 1; d <= 3; d++) {
+            if (num === 0) {
+                missedDozens[d]++; // Зеро пропускает всё
+            } else if (d === currentDoz) {
+                missedDozens[d] = 0; // Сброс при выпадении
+            } else {
+                missedDozens[d]++;
+            }
+        }
+
+        // Колонки
+        for (let c = 1; c <= 3; c++) {
+            if (num === 0) {
+                missedColumns[c]++;
+            } else if (c === currentCol) {
+                missedColumns[c] = 0;
+            } else {
+                missedColumns[c]++;
+            }
+        }
+
+        // СВЕРКА ДУБЛИРОВАНИЯ СИГНАЛОВ И ВЕДЕНИЕ ДОГОНА (УМНЫЙ МАТЕМАТИЧЕСКИЙ ДВИЖОК)
+        if (activeTargetSector) {
+            let isWin = false;
+            if (activeTargetSector.startsWith('doz')) {
+                let dNum = parseInt(activeTargetSector.replace('doz', ''));
+                if (currentDoz === dNum && num !== 0) isWin = true;
+            } else if (activeTargetSector.startsWith('col')) {
+                let cNum = parseInt(activeTargetSector.replace('col', ''));
+                if (currentCol === cNum && num !== 0) isWin = true;
+            }
+
+            if (isWin) {
+                // Победа на шаге догона! Сброс цикла
+                activeTargetSector = null;
+                currentBetStep = 1;
+                triggerVibration([40, 40, 40]);
+            } else {
+                // Промах. Повышаем шаг мартингейла
+                currentBetStep++;
+                if (currentBetStep > 4) {
+                    // Превышение лимита безопасных шагов. Сброс для сохранения банка
+                    activeTargetSector = null;
+                    currentBetStep = 1;
+                }
+            }
+        }
+
+        // ПОИСК НОВЫХ СИГНАЛОВ (Если нет активного догона и включен PRO режим)
+        if (!activeTargetSector && IsPremiumActive) {
+            let foundSector = null;
+            let maxMiss = -1;
+
+            // Ищем критические превышения по дюжинам
+            for (let d = 1; d <= 3; d++) {
+                if (missedDozens[d] >= triggers.dozens && missedDozens[d] > maxMiss) {
+                    maxMiss = missedDozens[d];
+                    foundSector = `doz${d}`;
+                }
+            }
+
+            // Ищем критические превышения по колонкам
+            for (let c = 1; c <= 3; c++) {
+                if (missedColumns[c] >= triggers.columns && missedColumns[c] > maxMiss) {
+                    maxMiss = missedColumns[c];
+                    foundSector = `col${c}`;
+                }
+            }
+
+            if (foundSector) {
+                activeTargetSector = foundSector;
+                currentBetStep = 1;
+                triggerVibration([150, 100, 150]);
+            }
+        }
+
+        updateUI();
+    }
+
+    // ОБНОВЛЕНИЕ ГРАФИЧЕСКОГО ИНТЕРФЕЙСА (РЕНДЕР СИСТЕМЫ)
+    function updateUI() {
+        // Обновление числовых счетчиков пропусков в таблице
+        for (let d = 1; d <= 3; d++) {
+            let el = document.getElementById(`cnt_doz${d}`);
+            if (el) {
+                el.innerText = missedDozens[d];
+                if (IsPremiumActive && missedDozens[d] >= triggers.dozens) {
+                    document.getElementById(`row_doz${d}`).classList.add("trigger-alert");
+                } else {
+                    document.getElementById(`row_doz${d}`).classList.remove("trigger-alert");
+                }
+            }
+        }
+
+        for (let c = 1; c <= 3; c++) {
+            let el = document.getElementById(`cnt_col${c}`);
+            if (el) {
+                el.innerText = missedColumns[c];
+                if (IsPremiumActive && missedColumns[c] >= triggers.columns) {
+                    document.getElementById(`row_col${c}`).classList.add("trigger-alert");
+                } else {
+                    document.getElementById(`row_col${c}`).classList.remove("trigger-alert");
+                }
+            }
+        }
+
+        // Рендер главного табло предсказаний и калькулятора ставок
+        let displayBlock = document.getElementById("analyzerDisplay");
+        let statusInd = document.getElementById("statusIndicator");
+        let predText = document.getElementById("targetPrediction");
+        let stepInfo = document.getElementById("betStepInfo");
+        let calcBet = document.getElementById("calcBetValue");
+
+        let currentPlatform = document.getElementById("platformSelect").value;
+        let currencySign = currentPlatform === "gta5rp" ? "руб." : "$";
+
+        if (!IsPremiumActive) {
+            // Рендер для бесплатной версии софта
+            displayBlock.classList.remove("signal-active");
+            statusInd.innerText = "FREE EDITION ACTIVE";
+            predText.innerText = "АНАЛИЗАТОР ЗАБЛОКИРОВАН";
+            stepInfo.innerHTML = "Активируйте PRO ключ для сканирования секторов";
+            calcBet.innerText = `0 ${currencySign}`;
+        } else if (activeTargetSector) {
+            // Рендер боевого сигнала
+            displayBlock.classList.add("signal-active");
+            statusInd.innerText = "🔥 ОБНАРУЖЕНА КРИТИЧЕСКАЯ УЯЗВИМОСТЬ ТРЕКА";
+            
+            // Локализация названия сектора для вывода геймеру
+            let sectorHumanName = "";
+            if (activeTargetSector === "doz1") sectorHumanName = "1-ю ДЮЖИНУ (1-12)";
+            if (activeTargetSector === "doz2") sectorHumanName = "2-ю ДЮЖИНУ (13-24)";
+            if (activeTargetSector === "doz3") sectorHumanName = "3-ю ДЮЖИНУ (25-36)";
+            if (activeTargetSector === "col1") sectorHumanName = "1-ю КОЛОНКУ (Line 1)";
+            if (activeTargetSector === "col2") sectorHumanName = "2-ю КОЛОНКУ (Line 2)";
+            if (activeTargetSector === "col3") sectorHumanName = "3-ю КОЛОНКУ (Line 3)";
+
+            predText.innerText = `СТАВКА НА ${sectorHumanName}`;
+            stepInfo.innerHTML = `ПРОГРЕССИЯ МАРТИНГЕЙЛА: <span>ШАГ ${currentBetStep} ИЗ 4</span>`;
+            
+            // Расчет размера догона по сетке экономики
+            let betAmount = bettingStepsData[currentPlatform][currentBetStep - 1];
+            calcBet.innerText = `${betAmount.toLocaleString()} ${currencySign}`;
+        } else {
+            // Состояние покоя и накопления пула пропусков
+            displayBlock.classList.remove("signal-active");
+            statusInd.innerText = "СКАНИРОВАНИЕ ЦИКЛОВ...";
+            predText.innerText = "ОЖИДАНИЕ ТРИГГЕРА";
+            stepInfo.innerText = "Алгоритм собирает аномалии. Продолжайте вводить числа рулетки.";
+            calcBet.innerText = `0 ${currencySign}`;
+        }
+
+        // Рендер кружков ленты истории исходов
+        let histContainer = document.getElementById("historyList");
+        histContainer.innerHTML = "";
+        
+        globalHistory.forEach(num => {
+            let item = document.createElement("div");
+            item.className = "hist-item";
+            item.innerText = num;
+            
+            if (num === 0) {
+                item.classList.add("num-zero");
+            } else if (redNumbers.includes(num)) {
+                item.classList.add("num-red");
+            } else {
+                item.classList.add("num-black");
+            }
+            histContainer.appendChild(item);
+        });
+    }
+
+    // Первоначальный запуск системы проверки лицензий при загрузке документа
+    window.onload = function() {
+        checkSavedLicense();
+    };
+</script>
+
+</body>
+</html>
